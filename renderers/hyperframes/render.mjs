@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+const [spec,output]=process.argv.slice(2);
+const {title,width,height}=JSON.parse(fs.readFileSync(spec,'utf8'));
+const dir=path.dirname(spec);
+const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+fs.writeFileSync(path.join(dir,'index.html'),`<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#152234}#stage{width:${width}px;height:${height}px;display:grid;place-items:center;background:linear-gradient(135deg,#152234,#254c58);font-family:Arial;color:#fff}h1{max-width:82%;text-align:center;font-size:56px;border-bottom:5px solid #52dbbd;padding:32px}</style></head><body><div id="stage" data-composition-id="title" data-start="0" data-duration="2" data-width="${width}" data-height="${height}"><h1 dir="auto">${escape(title)}</h1></div><script>window.__timelines=window.__timelines||{};</script></body></html>`);
+const bin=path.resolve('node_modules/.bin/hyperframes'+(process.platform==='win32'?'.cmd':''));
+const result=spawnSync(bin,['render','--output',path.resolve(output)],{cwd:dir,stdio:'inherit',shell:process.platform==='win32'});
+if(result.status!==0) process.exit(result.status||1);
